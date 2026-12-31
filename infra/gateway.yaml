@@ -1,0 +1,54 @@
+openapi: 3.0.0
+info:
+  title: Guestbook
+  version: 1.0.0
+x-yc-apigateway:
+  variables:
+    frontend:
+      default: replace-frontend
+    backend:
+      default: replace-backend
+    serviceAccount:
+      default: replace-account
+paths:
+  /:
+    get:
+      operationId: showGuestbook
+      responses:
+        '200':
+          description: HTML page
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: ${var.frontend}
+        service_account_id: ${var.serviceAccount}
+  /api/entries:
+    get:
+      operationId: listEntries
+      responses:
+        '200':
+          description: Latest entries
+      x-yc-apigateway-integration:
+        type: serverless_containers
+        container_id: ${var.backend}
+        service_account_id: ${var.serviceAccount}
+    post:
+      operationId: addEntry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, message]
+              properties:
+                name:
+                  type: string
+                message:
+                  type: string
+      responses:
+        '201':
+          description: Entry saved
+      x-yc-apigateway-integration:
+        type: serverless_containers
+        container_id: ${var.backend}
+        service_account_id: ${var.serviceAccount}
